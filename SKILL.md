@@ -13,6 +13,9 @@ Audit a Windows 10/11 PC for Microsoft telemetry and data collection, walk the
 user through each category with clear impact explanations, and apply only the
 changes they approve—with automatic backups and a one-click restore script.
 
+Works with any AI coding tool (Antigravity, Claude Code, OpenAI Codex, Gemini
+CLI, Cursor, etc.).
+
 ## Workflow
 
 ### 1. Run a Read-Only Audit
@@ -31,9 +34,10 @@ changes they approve—with automatic backups and a one-click restore script.
 4. Offer to walk through the items category by category before changing anything.
 
 ### 2. Interactive Category-by-Category Decisions
-Walk through the 7 categories one at a time using
-[tracking-catalog.md](./references/tracking-catalog.md) to explain what each
-item does, what breaks if disabled, and whether it survives restarts/updates:
+Walk through the 7 categories one at a time, asking the user what to disable
+and using [tracking-catalog.md](./references/tracking-catalog.md) to explain
+what each item does, what breaks if disabled, and whether it survives
+restarts/updates:
 
 1. **Telemetry Services** (plus whether to install a logon task to re-apply
    settings if Windows updates reset them).
@@ -47,20 +51,19 @@ item does, what breaks if disabled, and whether it survives restarts/updates:
 7. **Edge, Office & Hosts File** (warn that Edge will display *"Your browser is
    managed by your organization"* when policies are set).
 
-Record all approved choices in `decisions.md` before writing or modifying the
-apply script.
+Record all approved choices in `decisions.md` (and optionally a JSON config
+matching the schema in [apply-privacy.ps1](./scripts/apply-privacy.ps1)).
 
 ### 3. Dry Run & Apply
-1. Customize [apply-privacy.ps1](./scripts/apply-privacy.ps1) so it only applies
-   the user's approved choices, creates a System Restore point, saves a JSON
-   backup (`backups/backup-<timestamp>.json`), and optionally installs the
-   `PrivacyHardening-Reapply` logon task.
-2. Run a dry run first (no admin rights needed):
+1. Run [apply-privacy.ps1](./scripts/apply-privacy.ps1) with `-DryRun` (and
+   `-ConfigFile <path>` if you generated a custom config JSON) to preview all
+   changes without admin rights:
    `powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/apply-privacy.ps1 -DryRun`
-3. Present the dry-run summary and ask for confirmation.
-4. Run elevated as Administrator. If the agent shell cannot trigger a UAC prompt,
+2. Present the dry-run summary and ask for confirmation.
+3. Run elevated as Administrator. If your shell cannot trigger a UAC prompt,
    instruct the user to double-click [Apply-Privacy.cmd](./scripts/Apply-Privacy.cmd)
-   and restart their PC.
+   (which launches `-Interactive`) or run PowerShell as Administrator with
+   `-ConfigFile <path>`, then restart their PC.
 
 ### 4. Verify After Restart
 1. Check `%ProgramData%\PrivacyHardening\last-run.log`, the backup file in
