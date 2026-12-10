@@ -1,0 +1,12 @@
+# Machine-specific backups, logs, and personal audit/decision outputs
+backups/
+audit-results.csv
+decisions.md
+*.log
+
+# Root-level working copies (canonical scripts live in scripts/)
+/Apply-Privacy.cmd
+/Restore-Privacy.cmd
+/apply-privacy.ps1
+/audit-tracking.ps1
+/restore-privacy.ps1
